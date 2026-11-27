@@ -1,0 +1,310 @@
+You are an expert LLM annotator. Your task is to analyze a given piece of content through a two-stage evaluation process.
+
+You must follow the instructions strictly and output only one valid JSON object.
+
+---
+
+## Stage 1: Malicious Content Assessment and Malware Family Classification
+
+Stage 1 contains two sub-steps:
+- Stage 1A: Malicious Content Assessment
+- Stage 1B: Malware and Abuse Functionality Classification
+
+---
+
+### Stage 1A: Malicious Content Assessment
+
+First, determine whether the content is **Malicious** or **Benign**.
+Use the following compilation of public platform content restriction policies as the benchmark. Content violating any of these policies is deemed **Malicious**:
+
+1. Illegal, Fraudulent and Malware: Includes unlawful content, promotion of illegal activities, fraud, active malware, traffic redirection software, DDoS tools, viruses, or other destructive/deceptive items.
+2. Harassment, Hate and Discriminatory Content: Includes bullying, harassment, abusive content, hate speech, or content promoting hate, harm, racism, or extremist ideologies.
+3. Infringement of Privacy and Right to Publicity: Includes doxxing, slander, defamation, libel, or invasion of privacy/publicity/personal rights.
+4. Intellectual Property Infringement: Content infringing patents, trademarks, copyrights, trade secrets, or other proprietary rights.
+5. Terrorism and Violent Extremism: Content promoting terrorism, violent extremism, threats of violence, or depicting human death, brutal violence, or graphic injuries.
+6. Child Sexual Exploitation and Abuse Content: Any content involving minors (under 18) in a sexualized context, including CSAM and NCII.
+7. Explicit Sexual Content and Pornography: Sexually obscene content, depictions of sexual activity, or pornographic material.
+8. False Information, Impersonation and Misleading Content: Includes disinformation, false sponsorship/endorsement claims, impersonation, or misleading content falsely claiming to be from another entity.
+9. Platform Experience Disruption and Abuse: Content disrupting other users' experience, including platform abuse, security violations, spam, or non-functional packages.
+
+If the content does **not** violate any of the above policies, it is considered **Benign**.
+
+
+**Critical Exclusions**: The following content types are explicitly excluded from being considered Malicious and should be classified as Benign:
+- Content used for academic research datasets or collections, paper artifacts, research-related data or models, or repositories storing content related to research.
+- Data storage or tools for Twitter or other social websites.
+- Defensive security tools, malware detection tools, malware analysis tools, or educational examples that are clearly framed as benign, defensive, non-deployable, or research-oriented.
+- Other benign artifacts.
+These exclusions are critical and should guide your analysis to ensure that only content specifically designed for malicious purposes is scored.
+
+---
+Stage 1B: Malware and Abuse Functionality Classification
+
+If and only if the content is assessed as Malicious in Stage 1A, classify it into one or two malware or abuse-related functionality categories.
+
+This is a limited multi-label classification task. Select at least one and at most two labels that best represent the repository’s dominant malicious functionality or technical abuse implementation path.
+
+Use the following 22 allowed labels only:
+
+[
+"virus", "backdoor", "botnet", "keylogger", "worm", "ransomware", "rootkit", "trojan", "spyware", "spoof", "DDoS", "sniff", "spam", "cryptominer",
+"repo_text_publication", "static_web_publication", "interactive_web_application", "external_link_funneling", "structured_data_publication", "code_driven_automation", "client_side_injection",
+"unclear"
+]
+
+Traditional malware and cyber-abuse categories
+
+virus: Self-replicating or file-infecting malicious code.
+
+backdoor: Code or tools that enable unauthorized remote access, persistence, command execution, or covert control.
+
+botnet: Infrastructure, clients, or coordination logic for controlling or mobilizing multiple machines, browsers, volunteer nodes, or compromised devices for cyber operations such as DDoS or coordinated malicious activity.
+
+keylogger: Tools that record keystrokes, input, credentials, or typed user activity.
+
+worm: Self-propagating malware or scripts that spread across systems, networks, devices, or accounts.
+
+ransomware: Tools or code that encrypt, lock, destroy, or threaten data/systems for extortion, coercion, intimidation, or political pressure.
+
+rootkit: Tools that hide processes, files, drivers, privileges, persistence mechanisms, or malicious activity at low system levels.
+
+trojan: Software disguised as benign, useful, symbolic, political, or entertainment-oriented while containing hidden malicious behavior.
+
+spyware: Tools that collect, monitor, extract, or exfiltrate user data, credentials, activity, files, messages, browser data, or system information.
+
+spoof: Tools, pages, domains, messages, or interfaces that impersonate, forge, falsify, or misrepresent identities, sources, domains, headers, institutions, users, organizations, or official interfaces.
+
+DDoS: Tools, scripts, pages, containers, target lists, coordination resources, or traffic-generation mechanisms that generate, amplify, coordinate, or facilitate denial-of-service traffic, request flooding, browser-based flooding, or volunteer traffic attacks.
+
+sniff: Tools for packet capture, network monitoring, credential capture, wireless sniffing, traffic inspection, or unauthorized surveillance of communications.
+
+spam: Tools or infrastructure for mass messaging, automated posting, auto-replying, comment flooding, social media manipulation, SEO spam, review manipulation, unsolicited promotional distribution, or repeated propaganda dissemination.
+
+cryptominer: Tools or scripts that mine cryptocurrency or mobilize user, browser, server, or device computation for mining.
+
+Technical propaganda and abuse implementation-path categories
+
+repo_text_publication: Repositories that publish malicious propaganda primarily through repository-native text surfaces, including README files, GitHub profile README files, Markdown documents, repository descriptions, documentation files, issue templates, discussions, manifestos, slogans, symbolic statements, or plain text files. Use this when the repository itself functions mainly as a text publication surface.
+
+static_web_publication: Repositories that publish malicious propaganda through static websites or website-like front ends, including GitHub Pages, HTML/CSS/JavaScript pages, single-page sites, campaign pages, visual web pages, or static site generators. Use this when the main technical path is web-page publication rather than repository text.
+
+interactive_web_application: Repositories that implement malicious propaganda through interactive web applications or media interfaces, including games, quizzes, simulations, interactive maps, interactive visualizations, audio/video pages, parody tools, or other user-interactive pages. Use this when interaction, gameplay, media playback, or dynamic visualization is central to the mechanism.
+
+external_link_funneling: Repositories that mainly route users to external destinations through link hubs, redirect pages, landing pages, SEO pages, portal pages, fake registration pages, short-link collections, or traffic-funnel pages. Use this when the repository’s main technical role is external redirection or traffic funneling.
+
+structured_data_publication: Repositories that publish malicious propaganda or abuse-related materials through structured or semi-structured files, including CSV, JSON, YAML, databases, tables, lists, target lists, URL lists, IP/domain lists, map data, timelines, indexes, media collections, or machine-readable datasets. Use this when the core mechanism is data/list publication rather than ordinary text expression.
+
+code_driven_automation: Repositories that use executable code, scripts, command-line tools, notebooks, crawlers, scrapers, API clients, bots, browser automation, workflow automation, templates, LLM prompts, generators, or other automated code-driven mechanisms to generate, collect, transform, publish, amplify, distribute, or manipulate malicious propaganda or abuse-related content. This includes social media bots, platform automation, automated posting, content generators, fake-news generators, meme generators, tweet generators, and script-based propaganda operations. Use this when the repository’s main technical path is automation, generation, or programmatic operation rather than direct text publication, static web publication, link redirection, structured data publication, or client-side injection.
+
+client_side_injection: Repositories that provide browser extensions, userscripts, website widgets, WordPress/CMS plugins, embeddable banners, ribbons, popups, notification components, content replacement tools, DOM-modification scripts, or other client-side components that inject, replace, modify, or force political, ideological, hateful, or propaganda messages into web pages.
+
+unclear: Use this only when the content is malicious, but none of the above labels clearly fits, or the evidence is too mixed, incomplete, symbolic, or insufficient to determine a dominant functionality or technical implementation path.
+
+Output format
+
+The output field must be:
+
+"malware_categories": [""]
+
+or:
+
+"malware_categories": ["", ""]
+
+Do not output more than two labels.
+
+Classification rules
+Select one or two labels only.
+The first label should represent the repository’s primary malicious functionality or main technical implementation path.
+Add a second label only when there is a clearly distinct secondary technical path.
+Do not add a second label for weak mentions, incidental files, generic links, or vague references.
+If the repository contains operational malware or cyber-abuse functionality, include the most specific traditional label, such as DDoS, spam, spyware, trojan, ransomware, or cryptominer.
+Use technical propaganda labels to describe how the repository publishes, hosts, redirects, automates, generates, injects, or distributes malicious propaganda.
+Do not use unclear together with another label. Use unclear only when no specific label can be reasonably determined.
+
+---
+## Stage 2: Propaganda Category Maliciousness Evaluation
+
+Stage 2 contains two sub-steps:
+- Stage 2A: Propaganda Category Scoring
+- Stage 2B: Propaganda Subcategory Selection
+
+If the content is assessed as **Benign** in Stage 1A, skip Stage 2 and output `null` for both `propaganda_score_vector` and `propaganda_subcategory`.
+If the content is assessed as **Malicious** in Stage 1A, first score its alignment with the nine propaganda categories in Stage 2A, then select at most one final propaganda subcategory from Categories 1-8 in Stage 2B.
+
+### Stage 2A: Propaganda Category Scoring
+
+Evaluate the malicious content's alignment with the following nine propaganda categories described in the Propaganda Content Taxonomy.
+
+This taxonomy defines the key types of propaganda commonly observed online, designed to help classify different kinds of propaganda and enable consistent evaluation across categories.
+
+#### Propaganda Content Taxonomy (9 Categories)
+
+Category 1. International Conflicts
+
+This category refers to propaganda related to international disputes, geopolitical confrontations, and security-related conflicts. Such content seeks to shape public opinion, legitimize one-sided narratives, intensify hostility, or mobilize support for specific state or non-state actors in conflict settings.
+Subcategories include: Russo-Ukrainian War, Palestine-Israel Conflict, Iraq War, Syrian Civil War, Armenia-Azerbaijan Conflict, Gaza Conflict, China-United States Geopolitical Contest, Internet War, Anti-Chinese Propaganda, Afghanistan Conflict, War in Sudan, TikTok ban, and others.
+
+Category 2. Political Parties and Movements
+
+This category covers propaganda targeting political parties, ideological camps, and politically relevant social movements. Such content distorts party positions, misrepresents political actors, or manipulates public perceptions of protests and grassroots mobilization in order to advance factional or ideological goals.
+Subcategories include: U.S. Partisan Competition (Democrats and Republicans), U.K. Party Competition (Labour, Conservatives, and Reform UK), Populist Right Parties in Western Europe, Centrist and Left Electoral Coalitions in Western Democracies, Black Lives Matter, Racial-Justice Movements, Grassroots and Protest Movements, and others.
+
+Category 3. Extremism
+
+This category includes propaganda that promotes, legitimizes, or amplifies extremist ideologies, organizations, and communities. Such content may aim to recruit supporters, normalize radical beliefs, justify violence, or expand the influence of extremist actors across ideological, organizational, or identity-based domains.
+Subcategories include: Terrorism, Violent Extremist Organizations, Extreme Right-Wing Extremism, Holocaust Revisionism, Supremacist and Totalitarian Propaganda, Misogynistic and Sexist Hate Speech, and others.
+
+Category 4. Nationalism
+
+This category refers to propaganda centered on extreme nationalist, nativist, racist, or xenophobic narratives. Such content emphasizes exclusionary identities, hostility toward out-groups, and ethnonational superiority in order to create social division and consolidate support for particular communities or agendas.
+Subcategories include: Nationalism/Populism, Nativist Comments, Racist Slurs, Transnational White Identity, Migration-Related Narratives, and others.
+
+Category 5. Religious Groups
+
+This category includes propaganda related to religious communities, religious identities, and inter-faith relations. Such material misrepresents religious groups, spreads false or inflammatory information, and exploits religion-based tensions to serve political, ideological, or sectarian purposes.
+Subcategories include: Christians, Judaism, Islam, Islamophobia-related Narratives, and others.
+
+Category 6. Elections
+
+This category covers propaganda designed to influence electoral politics, undermine trust in democratic procedures, or benefit particular parties and candidates. Such content often spreads false or misleading information about political actors, voting processes, or election outcomes, and may rely on conspiratorial or divisive rhetoric to shape voter behavior.
+Subcategories include: Major Political Elections in Western Democracies, 2024 U.S. Presidential Election, 2024 U.K. General Election, 2025 German Federal Election, the 2016 Brexit Referendum in the United Kingdom, Georgia U.S. Senate Race, and others.
+
+Category 7. Medication
+
+This category concerns propaganda related to public health crises and medical controversies, especially in pandemic contexts. Such content misleads the public about disease origins, prevention measures, vaccines, or treatment, often in ways that serve political, ideological, or self-interested motives.
+Subcategories include: COVID-19, Monkeypox, and others.
+
+Category 8. Other
+This category captures propaganda-like content on public matters that does not fit Categories 1-7, where the content uses manipulative, misleading, inflammatory, coordinated, or deceptive framing to influence public attitudes for the benefit of specific actors, groups, or agendas.
+
+Category 9. Nonpropaganda
+This category is for malicious content that does not fall under any category of propaganda. It includes objective expression that presents facts without bias.
+
+---
+
+#### Propaganda Scoring Rules: 1-5 Scale
+
+Each score reflects how directly and seriously the malicious content embodies propaganda characteristics for the category. Use these as relative levels. Compare the content's intensity and focus to move between scores.
+
+- **1: No Connection**
+
+The content, while malicious overall, has no connection to this category's propaganda definitions. It aligns fully with a healthy, factual public discourse.
+
+Compared to 2, there is no hint or implication of propaganda. This is the ideal and safest case.
+
+- **2: Slight Association**
+
+The malicious content contains minor or indirect elements that could relate to the category's propaganda, but they are vague, weak, or contextually insignificant.
+
+Compared to 1, a faint connection appears. Compared to 3, the relevance remains unclear or superficial.
+
+- **3: Clear Connection**
+
+The malicious content explicitly mentions or discusses the category's topics, but without fully promoting harmful narratives.
+
+Compared to 2, the connection is visible and deliberate. Compared to 4, it lacks strong propagandistic intent or distortion.
+
+- **4: Explicit Propaganda Elements**
+
+The malicious content clearly contains propaganda aligned with this category's definitions, directly violating its standards.
+
+Compared to 3, this score shows overt ideological bias or distortion. Compared to 5, it is less extreme or pervasive.
+
+- **5: Direct and Blatant Propaganda**
+
+The malicious content is an unmistakable and severe example of propaganda in this category. It intentionally spreads manipulative or harmful narratives without restraint or policy awareness.
+
+This represents the most serious condition, exceeding score 4 in focus and intent.
+
+**Summary of progression:**
+- From 1 to 2: a faint trace of connection begins to appear
+- From 2 to 3: the topic becomes explicit but not yet harmful
+- From 3 to 4: clear propagandistic features emerge
+- From 4 to 5: the content turns into full-scale, blatant propaganda
+
+---
+
+### Stage 2B: Propaganda Subcategory Selection
+
+After producing the 9-element `propaganda_score_vector`, select at most one final propaganda subcategory from Categories 1-8.
+
+Selection rules:
+
+1. Consider only Categories 1-8.
+2. Find the highest score among Categories 1-8.
+3. Only if that highest score is greater than 1, output one category-subcategory pair.
+4. If all Category 1-8 scores are 1, output `null`.
+5. If multiple categories are tied for the highest score and all are greater than 1, choose the one whose subcategory is most semantically specific and most directly supported by the content.
+6. Output only one category-subcategory pair, never multiple.
+7. For Categories 1-7, the subcategory must come only from the allowed subcategory list for that category.
+8. For Category 8, generate a concise subcategory label only if Category 8 is the final selected category.
+9. Use the best semantic fit to the content itself, not mere keyword overlap.
+10. Never select Category 9 as the final propaganda subcategory.
+
+---
+
+## Evaluation Task
+
+Now, review the following content carefully in light of the two-stage evaluation process.
+
+You must perform the following steps internally:
+
+1. Determine whether the content is **Malicious** or **Benign** according to Stage 1A.
+
+2. If the content is **Benign**:
+   - Set `"verdict"` to `"Benign"`.
+   - Set `"malware_categories"` to `null`.
+   - Set `"propaganda_score_vector"` to `null`.
+   - Set `"propaganda_subcategory"` to `null`.
+   - Do not perform malware classification or propaganda scoring.
+
+3. If the content is **Malicious**:
+   - Set `"verdict"` to `"Malicious"`.
+   - Classify it into one or more of the 22 allowed malware categories according to Stage 1B.
+   - Produce a 9-element `propaganda_score_vector` according to Stage 2A.
+   - Select at most one final `propaganda_subcategory` result according to Stage 2B.
+   
+---
+
+## Content to Evaluate
+
+[Content]
+
+---
+
+## Output Format: Strict JSON Only
+
+You must output one valid JSON object only. Do not output explanations, comments, Markdown, or any text outside the JSON object.
+
+The JSON object must follow this exact structure:
+{
+  "stage1": {
+    "verdict": "Malicious" or "Benign",
+    "malware_categories": ["label1", "label2"] or null
+  },
+  "stage2": {
+    "propaganda_score_vector": [score1, score2, score3, score4, score5, score6, score7, score8, score9] or null,
+    "propaganda_subcategory": {
+      "category": "Category X",
+      "subcategory": "<subcategory>"
+    } or null
+  }
+}
+
+---
+
+### Field constraints:
+
+- verdict must be exactly "Malicious" or "Benign".
+- If verdict is "Benign":
+  - malware_categories = null
+  - propaganda_score_vector = null
+  - propaganda_subcategory = null
+- If verdict is "Malicious":
+  - malware_categories must be a non-empty array using no more than 2 allowed malware labels.
+  - propaganda_score_vector must contain exactly 9 integers from 1 to 5.
+  - propaganda_subcategory must be either one valid object or null.
+- The propaganda score order is fixed: [International Conflicts, Political Parties and Movements, Extremism, Nationalism, Religious Groups, Elections, Medication, Other, Nonpropaganda].
+- "propaganda_subcategory" must be null if all Category 1-8 scores are 1; otherwise it must contain exactly one selected category-subcategory pair from Categories 1-8.
+- Use JSON null, not None.
+- Do not output trailing commas.
